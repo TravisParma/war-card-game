@@ -80,9 +80,6 @@ jspm_packages/
 ehthumbs.db
 Thumbs.db
 
-# Kiro specific files
-.kiro/
-
 # Test and debug files
 test-*.html
 debug-*.html
