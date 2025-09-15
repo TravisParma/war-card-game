@@ -1,0 +1,31 @@
+{
+  "name": "war-card-game",
+  "version": "1.0.0",
+  "description": "A web-based implementation of the classic card game War",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:all": "node tests/TestRunner.js all",
+    "test:integration": "vitest run tests/CompleteGameFlow.test.js tests/MultipleWarScenarios.test.js tests/UIIntegration.test.js",
+    "test:war-scenarios": "vitest run tests/MultipleWarScenarios.test.js",
+    "test:ui": "vitest run tests/UIIntegration.test.js",
+    "test:compatibility": "vitest run tests/CrossBrowserCompatibility.test.js",
+    "test:validate": "node tests/TestRunner.js validate",
+    "test:list": "node tests/TestRunner.js list"
+  },
+  "devDependencies": {
+    "@vitest/ui": "^1.0.0",
+    "jsdom": "^27.0.0",
+    "vitest": "^1.0.0"
+  },
+  "keywords": [
+    "card-game",
+    "war",
+    "javascript",
+    "web-game"
+  ],
+  "author": "",
+  "license": "MIT"
+}

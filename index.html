@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="description" content="Play the classic card game War against the computer">
+    <title>War Card Game</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+    <!-- Skip to main content link for keyboard navigation -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <header role="banner">
+        <h1 id="game-title">War Card Game</h1>
+    </header>
+
+    <main id="main-content" role="main" aria-labelledby="game-title">
+        <!-- Game status and messages -->
+        <section id="game-status" aria-live="polite" aria-label="Game status and messages">
+            <div id="game-message" class="game-message" role="status" aria-atomic="true">
+                Welcome to War! Click "Start New Game" to begin.
+            </div>
+        </section>
+
+        <!-- Game controls -->
+        <section id="game-controls" aria-label="Game controls" role="group">
+            <button id="start-game-btn" type="button" class="btn btn-primary" 
+                    aria-describedby="start-game-help"
+                    data-tooltip="Start a new game (Ctrl+N)">
+                Start New Game
+            </button>
+            <button id="play-card-btn" type="button" class="btn btn-secondary" 
+                    disabled aria-describedby="play-card-help"
+                    data-tooltip="Play your top card (Ctrl+P)">
+                Play Card
+            </button>
+            <div id="start-game-help" class="sr-only">
+                Starts a new game of War. Cards will be shuffled and dealt to both players. Keyboard shortcut: Ctrl+N
+            </div>
+            <div id="play-card-help" class="sr-only">
+                Plays the top card from your deck against the computer's card. Keyboard shortcut: Ctrl+P
+            </div>
+            <div id="animation-status" class="sr-only">
+                Animation in progress, please wait.
+            </div>
+        </section>
+
+        <!-- Game table -->
+        <section id="game-table" aria-label="Game table" class="game-table" role="region">
+            <!-- Player area -->
+            <div id="player-area" class="player-area" role="group" aria-labelledby="player-name">
+                <div class="player-info">
+                    <h2 id="player-name">Player</h2>
+                    <div class="card-count" aria-live="polite" aria-atomic="true" 
+                         aria-label="Your card count">
+                        <span id="player-card-count" aria-describedby="player-card-description">0</span> cards
+                        <span id="player-card-description" class="sr-only">remaining in your deck</span>
+                    </div>
+                </div>
+                <div id="player-deck" class="card-deck" role="img" 
+                     aria-label="Your deck of cards" tabindex="0"
+                     data-tooltip="Your remaining cards">
+                    <div class="deck-placeholder">Your Cards</div>
+                </div>
+                <div id="player-played-card" class="played-card-area" 
+                     aria-label="Your played card area" role="region" aria-live="polite">
+                    <!-- Player's played card will appear here -->
+                </div>
+            </div>
+
+            <!-- Center area for war cards -->
+            <div id="center-area" class="center-area" role="region" 
+                 aria-label="War cards and battle area">
+                <div id="war-cards" class="war-cards" aria-live="assertive" 
+                     aria-atomic="true" role="status">
+                    <!-- War scenario cards will appear here -->
+                </div>
+            </div>
+
+            <!-- Computer area -->
+            <div id="computer-area" class="player-area" role="group" aria-labelledby="computer-name">
+                <div class="player-info">
+                    <h2 id="computer-name">Computer</h2>
+                    <div class="card-count" aria-live="polite" aria-atomic="true" 
+                         aria-label="Computer card count">
+                        <span id="computer-card-count" aria-describedby="computer-card-description">0</span> cards
+                        <span id="computer-card-description" class="sr-only">remaining in computer's deck</span>
+                    </div>
+                </div>
+                <div id="computer-deck" class="card-deck" role="img" 
+                     aria-label="Computer's deck of cards" tabindex="0"
+                     data-tooltip="Computer's remaining cards">
+                    <div class="deck-placeholder">Computer Cards</div>
+                </div>
+                <div id="computer-played-card" class="played-card-area" 
+                     aria-label="Computer's played card area" role="region" aria-live="polite">
+                    <!-- Computer's played card will appear here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Round results -->
+        <section id="round-results" aria-live="assertive" aria-label="Round results" 
+                 class="round-results" role="status" aria-atomic="true">
+            <!-- Round winner and details will be announced here -->
+        </section>
+    </main>
+
+    <footer role="contentinfo">
+        <p>&copy; 2024 War Card Game. Built with accessibility in mind.</p>
+        <details class="keyboard-help">
+            <summary>Keyboard Shortcuts</summary>
+            <ul>
+                <li><kbd>Ctrl+N</kbd> - Start new game</li>
+                <li><kbd>Ctrl+P</kbd> - Play card</li>
+                <li><kbd>Ctrl+S</kbd> - Announce game status</li>
+                <li><kbd>Tab</kbd> - Navigate between elements</li>
+                <li><kbd>Enter</kbd> or <kbd>Space</kbd> - Activate buttons</li>
+                <li><kbd>Escape</kbd> - Clear focus</li>
+            </ul>
+        </details>
+    </footer>
+
+    <!-- Screen reader only content for game state announcements -->
+    <div id="sr-announcements" class="sr-only" aria-live="assertive" 
+         aria-atomic="true" role="status">
+        <!-- Dynamic announcements for screen readers -->
+    </div>
+    
+    <!-- Additional ARIA live regions for different types of announcements -->
+    <div id="card-announcements" class="sr-only" aria-live="polite" 
+         aria-atomic="true" role="status">
+        <!-- Card-specific announcements -->
+    </div>
+    
+    <div id="game-state-announcements" class="sr-only" aria-live="assertive" 
+         aria-atomic="true" role="alert">
+        <!-- Critical game state changes -->
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+    
+    <!-- Keyboard user detection for enhanced focus visibility -->
+    <script>
+        // Enhanced user interaction detection and feedback
+        let isKeyboardUser = false;
+        let prefersReducedMotion = false;
+        
+        // Detect user preferences
+        function detectUserPreferences() {
+            // Check for reduced motion preference
+            prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            
+            // Check for high contrast preference
+            const prefersHighContrast = window.matchMedia('(prefers-contrast: high)').matches;
+            if (prefersHighContrast) {
+                document.body.classList.add('high-contrast');
+            }
+            
+            // Apply reduced motion class if needed
+            if (prefersReducedMotion) {
+                document.body.classList.add('reduced-motion');
+            }
+        }
+        
+        // Enhanced keyboard detection
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                isKeyboardUser = true;
+                document.body.classList.add('keyboard-user');
+            }
+        });
+        
+        document.addEventListener('mousedown', function() {
+            isKeyboardUser = false;
+            document.body.classList.remove('keyboard-user');
+        });
+        
+        // Enhanced touch feedback
+        function addTouchFeedback(element) {
+            if (!element) return;
+            
+            element.addEventListener('touchstart', function(e) {
+                element.classList.add('touch-active');
+                
+                // Add haptic feedback if available
+                if (navigator.vibrate && !prefersReducedMotion) {
+                    navigator.vibrate(50);
+                }
+            }, { passive: true });
+            
+            element.addEventListener('touchend', function() {
+                setTimeout(() => {
+                    element.classList.remove('touch-active');
+                }, 150);
+            });
+            
+            element.addEventListener('touchcancel', function() {
+                element.classList.remove('touch-active');
+            });
+        }
+        
+        // Performance optimization: Intersection Observer for animations
+        function setupIntersectionObserver() {
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('in-viewport');
+                        }
+                    });
+                }, {
+                    threshold: 0.1,
+                    rootMargin: '50px'
+                });
+                
+                // Observe game elements for performance
+                const gameElements = document.querySelectorAll('.game-table, .player-area, .card');
+                gameElements.forEach(el => observer.observe(el));
+            }
+        }
+        
+        // Enhanced loading and initialization
+        window.addEventListener('load', function() {
+            // Detect user preferences
+            detectUserPreferences();
+            
+            // Setup performance optimizations
+            setupIntersectionObserver();
+            
+            // Add touch feedback to interactive elements
+            const interactiveElements = document.querySelectorAll('.btn, .card-deck, .card.interactive');
+            interactiveElements.forEach(addTouchFeedback);
+            
+            // Announce page load to screen readers
+            const announcement = document.getElementById('sr-announcements');
+            if (announcement) {
+                setTimeout(() => {
+                    announcement.textContent = 'War card game loaded and ready. Press Ctrl+N to start a new game, or use Tab to navigate. Keyboard shortcuts are available in the footer.';
+                }, 1000);
+            }
+            
+            // Add loading complete class for CSS transitions
+            document.body.classList.add('loaded');
+        });
+        
+        // Listen for preference changes
+        window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+            prefersReducedMotion = e.matches;
+            document.body.classList.toggle('reduced-motion', e.matches);
+        });
+        
+        window.matchMedia('(prefers-contrast: high)').addEventListener('change', (e) => {
+            document.body.classList.toggle('high-contrast', e.matches);
+        });
+        
+        // Performance: Debounced resize handler
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                // Trigger custom resize event for game components
+                window.dispatchEvent(new CustomEvent('gameResize'));
+            }, 150);
+        });
+        
+        // Enhanced error handling for better UX
+        window.addEventListener('error', function(e) {
+            console.error('Application error:', e.error);
+            
+            // Show user-friendly error message
+            const gameMessage = document.getElementById('game-message');
+            if (gameMessage) {
+                gameMessage.textContent = 'An error occurred. Please refresh the page to continue playing.';
+                gameMessage.classList.add('error-state');
+            }
+        });
+        
+        // Service worker registration for offline support (if available)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                // Only register if service worker file exists
+                fetch('/sw.js', { method: 'HEAD' })
+                    .then(() => {
+                        navigator.serviceWorker.register('/sw.js')
+                            .then(registration => {
+                                console.log('SW registered: ', registration);
+                            })
+                            .catch(registrationError => {
+                                console.log('SW registration failed: ', registrationError);
+                            });
+                    })
+                    .catch(() => {
+                        // Service worker file doesn't exist, skip registration
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
